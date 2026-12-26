@@ -1,0 +1,75 @@
+---
+import "@fontsource-variable/gabarito";
+import "../estilos.css";
+import { CATEGORIAS } from "../categorias";
+import { ofertasVigentes } from "../ofertas";
+import Hombrecillo from "../components/Hombrecillo.astro";
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+  categoria?: string;
+}
+const { titulo, descripcion, categoria } = Astro.props;
+const canonica = new URL(Astro.url.pathname, Astro.site);
+const esPortada = Astro.url.pathname === "/";
+const conOfertas = new Set((await ofertasVigentes()).map((o) => o.categoria));
+const secciones = Object.entries(CATEGORIAS).filter(([clave]) => conOfertas.has(clave) || clave === categoria);
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={canonica} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta name="theme-color" content="#ffd21f" />
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar a las ofertas</a>
+    <header class:list={["cabecera", { portada: esPortada }]}>
+      <div class="ancho">
+        <div>
+          <a class="marca" href="/" aria-label="Hombrecillo, portada">Hombrecillo</a>
+          <p>Ofertas y ocasiones de Amazon y AliExpress</p>
+        </div>
+        <Hombrecillo />
+      </div>
+    </header>
+    {secciones.length > 0 && (
+      <nav class="secciones" aria-label="Categorías">
+        <div class="ancho">
+          <a href="/" aria-current={esPortada ? "page" : undefined}>Todo</a>
+          {secciones.map(([clave, { nombre }]) => (
+            <a href={`/${clave}/`} aria-current={categoria === clave ? "page" : undefined}>{nombre}</a>
+          ))}
+        </div>
+      </nav>
+    )}
+    <main id="contenido" class="ancho">
+      <slot />
+    </main>
+    <footer class="pie">
+      <div class="ancho">
+        <p>
+          <strong>Enlaces de afiliado.</strong> En calidad de Afiliado de Amazon, obtengo ingresos por las compras
+          adscritas que cumplen los requisitos aplicables. También recibo una comisión por las compras hechas desde los
+          enlaces a AliExpress. A ti no te cuesta más.
+        </p>
+        <p>
+          Una oferta puede terminar en cualquier momento. El precio válido es siempre el que muestre la tienda cuando
+          vayas a comprar.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

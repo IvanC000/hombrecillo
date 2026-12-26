@@ -1,0 +1,21 @@
+---
+import Base from "../layouts/Base.astro";
+import Lista from "../components/Lista.astro";
+import { CATEGORIAS } from "../categorias";
+import { ofertasVigentes } from "../ofertas";
+
+export function getStaticPaths() {
+  return Object.keys(CATEGORIAS).map((categoria) => ({ params: { categoria } }));
+}
+const { categoria } = Astro.params;
+const { nombre } = CATEGORIAS[categoria];
+---
+
+<Base
+  titulo={`${nombre}: ofertas de Amazon y AliExpress | Hombrecillo`}
+  descripcion={`Ofertas y ocasiones de Amazon y AliExpress en la categoría ${nombre}.`}
+  categoria={categoria}
+>
+  <h1>{nombre}</h1>
+  <Lista ofertas={await ofertasVigentes(categoria)} />
+</Base>

@@ -1,0 +1,78 @@
+---
+import { CATEGORIAS, TIENDAS } from "../categorias";
+import type { ofertasVigentes } from "../ofertas";
+
+interface Props {
+  ofertas: Awaited<ReturnType<typeof ofertasVigentes>>;
+}
+const { ofertas } = Astro.props;
+const dia = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "long" });
+---
+
+{
+  ofertas.length === 0 ? (
+    <p class="vacio">Ahora mismo no hay ofertas aquí. Vuelve pronto.</p>
+  ) : (
+    <>
+      <search class="filtros">
+        <label for="buscar" class="oculto">Buscar ofertas</label>
+        <input id="buscar" type="search" placeholder="Buscar ofertas" autocomplete="off" />
+        <fieldset>
+          <legend class="oculto">Tienda</legend>
+          <label><input type="radio" name="tienda" value="" checked />Todas</label>
+          {Object.entries(TIENDAS).map(([clave, nombre]) => (
+            <label><input type="radio" name="tienda" value={clave} />{nombre}</label>
+          ))}
+        </fieldset>
+      </search>
+      <p id="resultado" role="status" />
+      <ul class="ofertas">
+        {ofertas.map((o) => (
+          <li class="oferta" data-tienda={o.tienda}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={CATEGORIAS[o.categoria].icono} /></svg>
+            <div class="texto">
+              <h2>{o.titulo}</h2>
+              {o.comentario && <p>{o.comentario}</p>}
+              <p class="datos">
+                <a href={`/${o.categoria}/`}>{CATEGORIAS[o.categoria].nombre}</a>
+                <span>Publicada el <time datetime={o.fecha.toISOString()}>{dia.format(o.fecha)}</time></span>
+              </p>
+            </div>
+            <a class="boton" href={o.url} target="_blank" rel="sponsored nofollow noopener">
+              Ver precio en {TIENDAS[o.tienda]}<span class="oculto">: {o.titulo}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+<script>
+  const campo = document.querySelector<HTMLInputElement>("#buscar");
+  if (campo) {
+    const resultado = document.querySelector<HTMLElement>("#resultado")!;
+    const sinTildes = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+    const ofertas = [...document.querySelectorAll<HTMLElement>(".oferta")].map((el) => ({
+      el,
+      texto: sinTildes(el.querySelector(".texto")!.textContent!),
+    }));
+    const filtrar = () => {
+      const palabras = sinTildes(campo.value).split(/\s+/).filter(Boolean);
+      const tienda = document.querySelector<HTMLInputElement>("[name=tienda]:checked")!.value;
+      let total = 0;
+      for (const { el, texto } of ofertas) {
+        el.hidden = !(palabras.every((p) => texto.includes(p)) && (!tienda || el.dataset.tienda === tienda));
+        if (!el.hidden) total++;
+      }
+      resultado.textContent =
+        !palabras.length && !tienda
+          ? ""
+          : total === 0
+            ? "Ninguna oferta coincide. Prueba con otra palabra o con otra tienda."
+            : `${total} ${total === 1 ? "oferta" : "ofertas"}`;
+    };
+    document.querySelector(".filtros")!.addEventListener("input", filtrar);
+    filtrar();
+  }
+</script>

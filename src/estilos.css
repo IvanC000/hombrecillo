@@ -1,0 +1,72 @@
+:root {
+  color-scheme: light;
+  --amarillo: #ffd21f;
+  --tinta: #1b1a17;
+  --suave: #5f5b52;
+  --linea: #dedbd3;
+  --azul: #1f5fd0;
+  --rojo: #c9241c;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #fff; color: var(--tinta); font: 400 1.0625rem/1.5 "Gabarito Variable", system-ui, sans-serif; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.ancho { width: min(100% - 2.5rem, 64rem); margin-inline: auto; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.saltar { position: absolute; left: -999px; }
+.saltar:focus { left: 1rem; top: 1rem; z-index: 1; padding: .5rem 1rem; background: #fff; }
+
+.cabecera { background: var(--amarillo); }
+.cabecera .ancho { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .75rem; }
+.marca { font-size: 2rem; font-weight: 800; line-height: 1; letter-spacing: -.03em; text-decoration: none; }
+.cabecera p { margin: .4rem 0 0; }
+.hombrecillo { display: block; flex: none; width: 6rem; }
+.portada .ancho { align-items: flex-end; padding-block: 2rem 1.25rem; }
+.portada .marca { font-size: clamp(2.75rem, 10vw, 6.5rem); }
+.portada p { margin: .75rem 0 1rem; font-size: clamp(1.125rem, 2.5vw, 1.5rem); line-height: 1.3; }
+.portada .hombrecillo { width: clamp(8rem, 30vw, 20rem); }
+
+.secciones { background: var(--tinta); color: #fff; }
+.secciones .ancho { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.secciones a { flex: none; padding: .7rem 0; text-decoration: none; }
+.secciones a:hover { text-decoration: underline; text-underline-offset: .25em; }
+.secciones [aria-current] { color: var(--amarillo); font-weight: 700; box-shadow: inset 0 -4px var(--amarillo); }
+
+main { padding-block: 2rem 4rem; }
+h1 { margin: 0 0 1.25rem; font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+.vacio { margin: 2rem 0; font-size: 1.375rem; }
+
+.filtros { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
+.filtros [type=search] { flex: 1 1 16rem; min-height: 2.75rem; padding: .5rem .9rem; border: 2px solid var(--tinta); border-radius: 6px; background: #fff; color: inherit; font: inherit; }
+.filtros [type=search]::placeholder { color: var(--suave); opacity: 1; }
+.filtros fieldset { display: flex; margin: 0; padding: 0; border: 2px solid var(--tinta); border-radius: 6px; overflow: hidden; }
+.filtros fieldset label { display: flex; align-items: center; position: relative; min-height: 2.5rem; padding-inline: 1rem; cursor: pointer; }
+.filtros [type=radio] { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.filtros label:has(:checked) { background: var(--tinta); color: #fff; }
+.filtros label:has(:focus-visible) { outline: 3px solid var(--azul); outline-offset: -5px; }
+#resultado { margin: 1rem 0 0; color: var(--suave); }
+#resultado:empty { display: none; }
+
+.ofertas { margin: 1rem 0 0; padding: 0; list-style: none; }
+.oferta { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto; align-items: center; gap: 1.25rem 1.5rem; padding-block: 1.5rem; border-bottom: 1px solid var(--linea); }
+.oferta svg { width: 4.5rem; padding: 1.1rem; border-radius: 6px; background: var(--amarillo); fill: none; stroke: var(--tinta); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.oferta h2 { margin: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; text-wrap: pretty; }
+.oferta p { margin: .35rem 0 0; max-width: 60ch; }
+.oferta .datos { display: flex; flex-wrap: wrap; gap: 0 1rem; color: var(--suave); font-size: .9375rem; }
+.datos a { text-underline-offset: .2em; }
+.boton { display: block; padding: .8rem 1.25rem; border-radius: 6px; background: var(--rojo); color: #fff; font-weight: 700; text-align: center; text-decoration: none; }
+.boton:hover { background: var(--tinta); }
+
+.pie { background: var(--amarillo); padding-block: 2rem 2.5rem; }
+.pie p { max-width: 70ch; margin: 0 0 .75rem; }
+
+@media (max-width: 44rem) {
+  .secciones .ancho { flex-wrap: nowrap; width: 100%; padding-inline: 1.25rem; overflow-x: auto; scrollbar-width: none; }
+  .filtros fieldset { flex: 1 1 100%; }
+  .filtros fieldset label { flex: 1; justify-content: center; }
+  .oferta { grid-template-columns: 3.25rem minmax(0, 1fr); align-items: start; gap: 1rem; }
+  .oferta svg { width: 3.25rem; padding: .75rem; }
+  .oferta h2 { font-size: 1.25rem; }
+  .boton { grid-column: 1 / -1; }
+}
