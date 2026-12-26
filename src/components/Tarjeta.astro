@@ -1,0 +1,46 @@
+---
+import { CATEGORIAS, TIENDAS } from "../categorias";
+import { descuento, type Oferta } from "../ofertas";
+
+interface Props {
+  oferta: Oferta;
+}
+const { oferta: o } = Astro.props;
+const { precio, antes, imagen } = o.tienda === "aliexpress" ? o : {};
+const rebaja = descuento(o);
+const dia = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "short" });
+const euros = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
+---
+
+<li class="oferta" data-id={o.id} data-tienda={o.tienda} data-fin={o.fin?.toISOString()}>
+  <div class="foto">
+    {imagen ? (
+      <img src={imagen} alt="" loading="lazy" decoding="async" />
+    ) : (
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={CATEGORIAS[o.categoria].icono} /></svg>
+    )}
+    {rebaja > 0 && <span class="rebaja">-{rebaja} %</span>}
+    {o.destacada && <img class="sello" src="/duende.webp" width="44" height="44" alt="Elegida por el Hombrecillo" />}
+  </div>
+  <div class="ficha">
+    <h3><a href={o.url} target="_blank" rel="sponsored nofollow noopener">{o.titulo}</a></h3>
+    {o.comentario && <p class="comentario">{o.comentario}</p>}
+    <p class="precio">
+      {precio ? (
+        <>
+          <strong>{euros.format(precio)}</strong>
+          {rebaja > 0 && <s><span class="oculto">Antes: </span>{euros.format(antes!)}</s>}
+        </>
+      ) : (
+        <span class="ver">Ver precio</span>
+      )}
+    </p>
+    <p class="datos">
+      <span>{TIENDAS[o.tienda]}</span>
+      <time datetime={o.fecha.toISOString()}>{dia.format(o.fecha)}</time>
+    </p>
+  </div>
+  <button class="corazon" type="button" aria-pressed="false" aria-label={`Guardar en Mi colección: ${o.titulo}`}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d={CATEGORIAS.belleza.icono} /></svg>
+  </button>
+</li>

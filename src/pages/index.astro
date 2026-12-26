@@ -1,13 +1,13 @@
 ---
 import Base from "../layouts/Base.astro";
 import Lista from "../components/Lista.astro";
-import { ofertasVigentes } from "../ofertas";
+import { ofertasVigentes, seccionesPortada } from "../ofertas";
 ---
 
 <Base
   titulo="Hombrecillo: ofertas y ocasiones de Amazon y AliExpress"
   descripcion="Ofertas y ocasiones de Amazon y AliExpress en tecnología, hogar, moda, deporte y más."
 >
-  <h1 class="oculto">Últimas ofertas</h1>
-  <Lista ofertas={await ofertasVigentes()} />
+  <h1 class="oculto">Ofertas destacadas</h1>
+  <Lista secciones={seccionesPortada(await ofertasVigentes())} />
 </Base>

@@ -17,5 +17,5 @@ const { nombre } = CATEGORIAS[categoria];
   categoria={categoria}
 >
   <h1>{nombre}</h1>
-  <Lista ofertas={await ofertasVigentes(categoria)} />
+  <Lista secciones={[{ ofertas: await ofertasVigentes(categoria) }]} />
 </Base>

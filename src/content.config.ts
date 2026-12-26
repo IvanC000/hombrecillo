@@ -9,6 +9,15 @@ const comun = {
   comentario: z.string(),
   categoria: z.enum(claves),
   fecha: z.coerce.date(),
+  destacada: z.boolean().default(false),
+  fin: z.coerce.date().optional(),
+};
+// Amazon prohíbe mostrar precios y fotos sin su API: solo se admiten en AliExpress.
+const conPrecio = {
+  precio: z.number().positive().optional(),
+  antes: z.number().positive().optional(),
+  minimo: z.boolean().default(false),
+  imagen: z.string().regex(/^\/fotos\/[\w-]+\.jpg$/).optional(),
 };
 
 // Si n8n sube un enlace sin afiliado, la compilación falla y sigue en línea la versión anterior.
@@ -16,7 +25,7 @@ const ofertas = defineCollection({
   loader: file("src/data/ofertas.json"),
   schema: z.discriminatedUnion("tienda", [
     z.object({ tienda: z.literal("amazon"), url: z.string().regex(/^https:\/\/www\.amazon\.es\/dp\/[A-Z0-9]{10}\?tag=[\w-]+-21$/), ...comun }),
-    z.object({ tienda: z.literal("aliexpress"), url: z.string().startsWith("https://s.click.aliexpress.com/"), ...comun }),
+    z.object({ tienda: z.literal("aliexpress"), url: z.string().startsWith("https://s.click.aliexpress.com/"), ...comun, ...conPrecio }),
   ]),
 });
 

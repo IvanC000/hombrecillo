@@ -1,9 +1,8 @@
 ---
-import "@fontsource-variable/gabarito";
+import "@fontsource-variable/dm-sans";
 import "../estilos.css";
-import { CATEGORIAS } from "../categorias";
+import { CATEGORIAS, FIJAS } from "../categorias";
 import { ofertasVigentes } from "../ofertas";
-import Hombrecillo from "../components/Hombrecillo.astro";
 
 interface Props {
   titulo: string;
@@ -12,9 +11,15 @@ interface Props {
 }
 const { titulo, descripcion, categoria } = Astro.props;
 const canonica = new URL(Astro.url.pathname, Astro.site);
-const esPortada = Astro.url.pathname === "/";
+const ruta = Astro.url.pathname;
 const conOfertas = new Set((await ofertasVigentes()).map((o) => o.categoria));
-const secciones = Object.entries(CATEGORIAS).filter(([clave]) => conOfertas.has(clave) || clave === categoria);
+const menu = [
+  { href: "/", nombre: "Destacadas" },
+  { href: "/recientes/", nombre: "Recientes" },
+  ...Object.entries(CATEGORIAS)
+    .filter(([clave]) => FIJAS.includes(clave) || conOfertas.has(clave) || clave === categoria)
+    .map(([clave, { nombre }]) => ({ href: `/${clave}/`, nombre })),
+];
 ---
 
 <!doctype html>
@@ -25,41 +30,50 @@ const secciones = Object.entries(CATEGORIAS).filter(([clave]) => conOfertas.has(
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
     <link rel="canonical" href={canonica} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descripcion} />
     <meta property="og:url" content={canonica} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_ES" />
-    <meta name="theme-color" content="#ffd21f" />
+    <meta name="theme-color" content="#f8f9f6" />
   </head>
   <body>
     <a class="saltar" href="#contenido">Saltar a las ofertas</a>
-    <header class:list={["cabecera", { portada: esPortada }]}>
+    <header class="cabecera">
       <div class="ancho">
-        <div>
-          <a class="marca" href="/" aria-label="Hombrecillo, portada">Hombrecillo</a>
-          <p>Ofertas y ocasiones de Amazon y AliExpress</p>
-        </div>
-        <Hombrecillo />
+        <a class="marca" href="/">
+          <img src="/duende.webp" width="48" height="48" alt="" />
+          hombrecillo
+        </a>
+        <form class="buscador" role="search" action="/recientes/">
+          <label for="buscar" class="oculto">Buscar ofertas</label>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L20 20" /></svg>
+          <input id="buscar" name="q" type="search" placeholder="¿Qué estás buscando?" autocomplete="off" />
+        </form>
+        <a class="coleccion" href="/mi-coleccion/" aria-current={ruta === "/mi-coleccion/" ? "page" : undefined}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={CATEGORIAS.belleza.icono} /></svg>
+          <span>Mi colección</span>
+        </a>
       </div>
-    </header>
-    {secciones.length > 0 && (
-      <nav class="secciones" aria-label="Categorías">
+      <nav class="menu" aria-label="Secciones">
         <div class="ancho">
-          <a href="/" aria-current={esPortada ? "page" : undefined}>Todo</a>
-          {secciones.map(([clave, { nombre }]) => (
-            <a href={`/${clave}/`} aria-current={categoria === clave ? "page" : undefined}>{nombre}</a>
+          {menu.map(({ href, nombre }) => (
+            <a href={href} aria-current={ruta === href ? "page" : undefined}>{nombre}</a>
           ))}
         </div>
       </nav>
-    )}
+    </header>
     <main id="contenido" class="ancho">
       <slot />
     </main>
     <footer class="pie">
       <div class="ancho">
+        <p class="lema">
+          <img src="/duende.webp" width="72" height="72" alt="" loading="lazy" />
+          El Hombrecillo busca. Tú ahorras.
+        </p>
         <p>
           <strong>Enlaces de afiliado.</strong> En calidad de Afiliado de Amazon, obtengo ingresos por las compras
           adscritas que cumplen los requisitos aplicables. También recibo una comisión por las compras hechas desde los

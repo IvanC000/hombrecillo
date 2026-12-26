@@ -1,78 +1,117 @@
 ---
-import { CATEGORIAS, TIENDAS } from "../categorias";
-import type { ofertasVigentes } from "../ofertas";
+import { TIENDAS } from "../categorias";
+import type { Oferta } from "../ofertas";
+import Tarjeta from "./Tarjeta.astro";
 
 interface Props {
-  ofertas: Awaited<ReturnType<typeof ofertasVigentes>>;
+  secciones: { nombre?: string; frase?: string; ofertas: Oferta[] }[];
+  soloGuardadas?: boolean;
 }
-const { ofertas } = Astro.props;
-const dia = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "long" });
+const { secciones, soloGuardadas = false } = Astro.props;
+const tiendas = new Set(secciones.flatMap((s) => s.ofertas.map((o) => o.tienda)));
 ---
 
-{
-  ofertas.length === 0 ? (
-    <p class="vacio">Ahora mismo no hay ofertas aquí. Vuelve pronto.</p>
-  ) : (
-    <>
-      <search class="filtros">
-        <label for="buscar" class="oculto">Buscar ofertas</label>
-        <input id="buscar" type="search" placeholder="Buscar ofertas" autocomplete="off" />
-        <fieldset>
-          <legend class="oculto">Tienda</legend>
-          <label><input type="radio" name="tienda" value="" checked />Todas</label>
-          {Object.entries(TIENDAS).map(([clave, nombre]) => (
-            <label><input type="radio" name="tienda" value={clave} />{nombre}</label>
-          ))}
-        </fieldset>
-      </search>
-      <p id="resultado" role="status" />
+<div class="lista" data-guardadas={soloGuardadas}>
+  {tiendas.size > 1 && (
+    <fieldset class="tiendas">
+      <legend class="oculto">Tienda</legend>
+      <label><input type="radio" name="tienda" value="" checked />Todas</label>
+      {Object.entries(TIENDAS).map(([clave, nombre]) => (
+        <label><input type="radio" name="tienda" value={clave} />{nombre}</label>
+      ))}
+    </fieldset>
+  )}
+  <p id="resultado" class="oculto" role="status"></p>
+  {secciones.map(({ nombre, frase, ofertas }) => (
+    <section class="seccion">
+      {nombre ? (
+        <header>
+          <h2>{nombre}</h2>
+          <p>{frase}</p>
+        </header>
+      ) : (
+        <h2 class="oculto">Ofertas</h2>
+      )}
       <ul class="ofertas">
-        {ofertas.map((o) => (
-          <li class="oferta" data-tienda={o.tienda}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={CATEGORIAS[o.categoria].icono} /></svg>
-            <div class="texto">
-              <h2>{o.titulo}</h2>
-              {o.comentario && <p>{o.comentario}</p>}
-              <p class="datos">
-                <a href={`/${o.categoria}/`}>{CATEGORIAS[o.categoria].nombre}</a>
-                <span>Publicada el <time datetime={o.fecha.toISOString()}>{dia.format(o.fecha)}</time></span>
-              </p>
-            </div>
-            <a class="boton" href={o.url} target="_blank" rel="sponsored nofollow noopener">
-              Ver precio en {TIENDAS[o.tienda]}<span class="oculto">: {o.titulo}</span>
-            </a>
-          </li>
-        ))}
+        {ofertas.map((oferta) => <Tarjeta oferta={oferta} />)}
       </ul>
-    </>
-  )
-}
+    </section>
+  ))}
+  <div class="vacio" hidden={tiendas.size > 0}>
+    <img src="/duende.webp" width="120" height="120" alt="" />
+    <p id="aviso">{soloGuardadas ? "Aún no has guardado nada. Toca el corazón de una oferta y la tendrás aquí." : "Aquí todavía no he encontrado nada que merezca la pena. Sigo buscando."}</p>
+    <p><a href="/recientes/">Ver las ofertas recientes</a></p>
+  </div>
+</div>
 
 <script>
-  const campo = document.querySelector<HTMLInputElement>("#buscar");
-  if (campo) {
+  const lista = document.querySelector<HTMLElement>(".lista");
+  if (lista) {
+    const CLAVE = "coleccion";
+    const campo = document.querySelector<HTMLInputElement>("#buscar")!;
     const resultado = document.querySelector<HTMLElement>("#resultado")!;
+    const vacio = lista.querySelector<HTMLElement>(".vacio")!;
+    const aviso = document.querySelector<HTMLElement>("#aviso")!;
+    const avisoInicial = aviso.textContent;
+    const soloGuardadas = lista.dataset.guardadas === "true";
     const sinTildes = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-    const ofertas = [...document.querySelectorAll<HTMLElement>(".oferta")].map((el) => ({
+
+    // El navegador puede tener bloqueado el almacenamiento o contener datos dañados.
+    const leer = (): Set<string> => {
+      try {
+        return new Set(JSON.parse(localStorage.getItem(CLAVE) ?? "[]"));
+      } catch {
+        return new Set();
+      }
+    };
+    let guardadas = leer();
+
+    const ofertas = [...lista.querySelectorAll<HTMLElement>(".oferta")].map((el) => ({
       el,
-      texto: sinTildes(el.querySelector(".texto")!.textContent!),
+      texto: sinTildes(el.querySelector(".ficha")!.textContent!),
+      corazon: el.querySelector<HTMLButtonElement>(".corazon")!,
     }));
-    const filtrar = () => {
+
+    const pintar = () => {
       const palabras = sinTildes(campo.value).split(/\s+/).filter(Boolean);
-      const tienda = document.querySelector<HTMLInputElement>("[name=tienda]:checked")!.value;
+      const tienda = lista.querySelector<HTMLInputElement>("[name=tienda]:checked")?.value;
       let total = 0;
-      for (const { el, texto } of ofertas) {
-        el.hidden = !(palabras.every((p) => texto.includes(p)) && (!tienda || el.dataset.tienda === tienda));
+      for (const { el, texto, corazon } of ofertas) {
+        const guardada = guardadas.has(el.dataset.id!);
+        corazon.setAttribute("aria-pressed", String(guardada));
+        el.hidden =
+          !palabras.every((p) => texto.includes(p)) ||
+          (!!tienda && el.dataset.tienda !== tienda) ||
+          (soloGuardadas && !guardada) ||
+          (!!el.dataset.fin && Date.parse(el.dataset.fin) < Date.now());
         if (!el.hidden) total++;
       }
-      resultado.textContent =
-        !palabras.length && !tienda
-          ? ""
-          : total === 0
-            ? "Ninguna oferta coincide. Prueba con otra palabra o con otra tienda."
-            : `${total} ${total === 1 ? "oferta" : "ofertas"}`;
+      for (const s of lista.querySelectorAll<HTMLElement>(".seccion")) s.hidden = !s.querySelector(".oferta:not([hidden])");
+      const filtrando = palabras.length > 0 || !!tienda;
+      vacio.hidden = total > 0;
+      aviso.textContent = filtrando && ofertas.length ? "No he encontrado nada así. Prueba con otra palabra o con otra tienda." : avisoInicial;
+      resultado.textContent = !filtrando ? "" : total ? `${total} ${total === 1 ? "oferta" : "ofertas"}` : aviso.textContent;
     };
-    document.querySelector(".filtros")!.addEventListener("input", filtrar);
-    filtrar();
+
+    lista.addEventListener("click", (e) => {
+      const corazon = (e.target as Element).closest(".corazon");
+      if (!corazon) return;
+      const id = corazon.closest<HTMLElement>(".oferta")!.dataset.id!;
+      guardadas = leer();
+      if (!guardadas.delete(id)) guardadas.add(id);
+      try {
+        localStorage.setItem(CLAVE, JSON.stringify([...guardadas]));
+      } catch {}
+      pintar();
+    });
+    lista.addEventListener("change", pintar);
+    campo.addEventListener("input", pintar);
+    if (location.pathname === "/recientes/") campo.value = new URLSearchParams(location.search).get("q") ?? "";
+    // Al volver atrás, la colección puede haber cambiado en otra página.
+    window.addEventListener("pageshow", () => {
+      guardadas = leer();
+      pintar();
+    });
+    pintar();
   }
 </script>

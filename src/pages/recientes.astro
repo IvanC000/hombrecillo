@@ -1,0 +1,13 @@
+---
+import Base from "../layouts/Base.astro";
+import Lista from "../components/Lista.astro";
+import { ofertasVigentes } from "../ofertas";
+---
+
+<Base
+  titulo="Ofertas recientes de Amazon y AliExpress | Hombrecillo"
+  descripcion="Todas las ofertas de Amazon y AliExpress, de la más nueva a la más antigua."
+>
+  <h1>Recién encontradas</h1>
+  <Lista secciones={[{ ofertas: await ofertasVigentes() }]} />
+</Base>

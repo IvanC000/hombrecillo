@@ -1,0 +1,10 @@
+---
+import Base from "../layouts/Base.astro";
+import Lista from "../components/Lista.astro";
+import { ofertasVigentes } from "../ofertas";
+---
+
+<Base titulo="Mi colección | Hombrecillo" descripcion="Las ofertas que has guardado en este navegador.">
+  <h1>Mi colección</h1>
+  <Lista secciones={[{ ofertas: await ofertasVigentes() }]} soloGuardadas />
+</Base>
