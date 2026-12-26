@@ -58,6 +58,10 @@ h1 { margin: 0 0 1.25rem; font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; l
 .boton { display: block; padding: .8rem 1.25rem; border-radius: 6px; background: var(--rojo); color: #fff; font-weight: 700; text-align: center; text-decoration: none; }
 .boton:hover { background: var(--tinta); }
 
+.texto { max-width: 70ch; }
+.texto h2 { margin: 2.25rem 0 .5rem; font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
+.texto li { margin-bottom: .5rem; overflow-wrap: anywhere; }
+
 .pie { background: var(--amarillo); padding-block: 2rem 2.5rem; }
 .pie p { max-width: 70ch; margin: 0 0 .75rem; }
 

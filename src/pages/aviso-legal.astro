@@ -1,0 +1,69 @@
+---
+import Base from "../layouts/Base.astro";
+
+const correo = "contacto@hombrecillo.com";
+---
+
+<Base
+  titulo="Aviso legal y privacidad | Hombrecillo"
+  descripcion="Cómo contactar con Hombrecillo, cómo funcionan los enlaces de afiliado y qué datos se tratan."
+>
+  <article class="texto">
+    <h1>Aviso legal y privacidad</h1>
+
+    <h2>Contacto</h2>
+    <p>Para cualquier consulta sobre la web, escribe a <a href={`mailto:${correo}`}>{correo}</a>.</p>
+
+    <h2>Qué es Hombrecillo</h2>
+    <p>
+      Hombrecillo reúne ofertas de Amazon y AliExpress. Aquí no se vende nada: la compra se hace en la tienda, con su
+      precio y sus condiciones. Los pedidos, pagos, envíos, devoluciones y garantías los atiende esa tienda.
+    </p>
+    <p>
+      Las ofertas pueden cambiar o terminar sin aviso. Antes de comprar, comprueba el precio y los detalles en la tienda.
+      Si ves un error, escríbeme y lo corrijo.
+    </p>
+
+    <h2>Enlaces de afiliado</h2>
+    <p>
+      Los enlaces a las tiendas son publicidad. En calidad de Afiliado de Amazon, obtengo ingresos por las compras
+      adscritas que cumplen los requisitos aplicables. También recibo una comisión por las compras hechas desde los
+      enlaces a AliExpress. A ti no te cuesta más.
+    </p>
+
+    <h2>Tus datos</h2>
+    <p>
+      Hombrecillo no tiene registro ni formularios, y no usa
+      cookies propias ni herramientas de analítica.
+    </p>
+    <ul>
+      <li>
+        <strong>Al visitar la web.</strong> Cloudflare, que la aloja, trata datos técnicos como tu dirección IP para
+        mostrarla y protegerla de ataques. La base legal es el interés legítimo en que la web funcione de forma segura.
+        Cloudflare puede tratar esos datos fuera de la Unión Europea, como explica su{" "}
+        <a href="https://www.cloudflare.com/es-es/privacypolicy/">política de privacidad</a>.
+      </li>
+      <li>
+        <strong>Si me escribes.</strong> Uso tu correo solo para responderte, porque tú me has escrito, y lo conservo el
+        tiempo necesario para atenderte.
+      </li>
+      <li>
+        <strong>Al abrir una oferta.</strong> Sales de Hombrecillo. Amazon o AliExpress pueden recoger datos y usar
+        cookies, por ejemplo para saber que llegaste desde aquí, según sus propias políticas de privacidad.
+      </li>
+    </ul>
+    <p>
+      Puedes pedir el acceso a tus datos, su rectificación, supresión o portabilidad, limitar su uso u oponerte a él
+      escribiendo al correo de arriba. Si crees que no se han respetado tus derechos, puedes reclamar ante la{" "}
+      <a href="https://www.aepd.es/">Agencia Española de Protección de Datos</a>.
+    </p>
+
+    <h2>Marcas</h2>
+    <p>
+      Amazon, AliExpress y las marcas de los productos pertenecen a sus propietarios. Hombrecillo es una web
+      independiente: participa en sus programas de afiliados, pero no la gestionan ellos.
+    </p>
+
+    <p>Última actualización: 26 de diciembre de 2026.</p>
+  </article>
+</Base>
