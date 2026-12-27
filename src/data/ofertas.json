@@ -1,5 +1,15 @@
 [
   {
+    "id": "amazon-B0F1YS1QFS",
+    "tienda": "amazon",
+    "url": "https://www.amazon.es/dp/B0F1YS1QFS?tag=httpentusiaco-21",
+    "titulo": "Ratón inalámbrico Logitech G PRO X Superlight 2 SE blanco de 60 g con sensor HERO 2",
+    "comentario": "",
+    "categoria": "tecnologia",
+    "fecha": "2026-12-27T23:18:58.785Z",
+    "precio": 79.99
+  },
+  {
     "id": "amazon-B0FDKR293G",
     "tienda": "amazon",
     "url": "https://www.amazon.es/dp/B0FDKR293G?tag=httpentusiaco-21",
