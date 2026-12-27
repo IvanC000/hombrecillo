@@ -6,7 +6,8 @@ interface Props {
   oferta: Oferta;
 }
 const { oferta: o } = Astro.props;
-const { precio, antes, imagen } = o.tienda === "aliexpress" ? o : {};
+const { imagen } = o;
+const { precio, antes } = o.tienda === "aliexpress" ? o : {};
 const rebaja = descuento(o);
 const dia = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "short" });
 const euros = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
