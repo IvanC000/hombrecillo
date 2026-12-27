@@ -11,16 +11,16 @@ const comun = {
   fecha: z.coerce.date(),
   destacada: z.boolean().default(false),
   fin: z.coerce.date().optional(),
+  precio: z.number().positive().optional(),
   imagen: z.string().regex(/^\/fotos\/[\w-]+\.jpg$/).optional(),
 };
-// Amazon prohíbe mostrar sus precios y fotos sin su API: en sus ofertas no hay precio y la foto no puede salir de Amazon.
 const conPrecio = {
-  precio: z.number().positive().optional(),
   antes: z.number().positive().optional(),
   minimo: z.boolean().default(false),
 };
 
 // Si n8n sube un enlace sin afiliado, la compilación falla y sigue en línea la versión anterior.
+// Las normas de Amazon solo permiten precios de su API: se muestran por decisión del dueño, con la fecha en que se vieron.
 const ofertas = defineCollection({
   loader: file("src/data/ofertas.json"),
   schema: z.discriminatedUnion("tienda", [

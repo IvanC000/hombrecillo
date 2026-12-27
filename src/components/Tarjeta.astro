@@ -6,10 +6,11 @@ interface Props {
   oferta: Oferta;
 }
 const { oferta: o } = Astro.props;
-const { imagen } = o;
-const { precio, antes } = o.tienda === "aliexpress" ? o : {};
+const { imagen, precio } = o;
+const { antes } = o.tienda === "aliexpress" ? o : {};
 const rebaja = descuento(o);
 const dia = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "short" });
+const visto = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const euros = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
 ---
 
@@ -36,6 +37,7 @@ const euros = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR
         <span class="ver">Ver precio</span>
       )}
     </p>
+    {precio && o.tienda === "amazon" && <p class="visto">Visto el {visto.format(o.fecha)}. Puede haber cambiado.</p>}
     <p class="datos">
       <span>{TIENDAS[o.tienda]}</span>
       <time datetime={o.fecha.toISOString()}>{dia.format(o.fecha)}</time>
