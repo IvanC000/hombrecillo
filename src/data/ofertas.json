@@ -1,5 +1,16 @@
 [
   {
+    "id": "amazon-B0D37H1T6H",
+    "tienda": "amazon",
+    "url": "https://www.amazon.es/dp/B0D37H1T6H?tag=httpentusiaco-21",
+    "titulo": "Auriculares Sonos Ace negros",
+    "comentario": "Cuentan con cancelación activa de ruido y hasta 30 horas de autonomía.",
+    "categoria": "tecnologia",
+    "fecha": "2026-12-30T08:05:17.214Z",
+    "precio": 169,
+    "imagen": "/fotos/amazon-B0D37H1T6H-1798617918416.jpg"
+  },
+  {
     "id": "amazon-B0F1YS1QFS",
     "tienda": "amazon",
     "url": "https://www.amazon.es/dp/B0F1YS1QFS?tag=httpentusiaco-21",
