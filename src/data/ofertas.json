@@ -1,5 +1,16 @@
 [
   {
+    "id": "amazon-B0CYLRQ5RT",
+    "tienda": "amazon",
+    "url": "https://www.amazon.es/dp/B0CYLRQ5RT?tag=httpentusiaco-21",
+    "titulo": "SteelSeries Arctis Nova Pro Wireless X blanco para Xbox y PC",
+    "comentario": "Cuenta con dos baterías intercambiables.",
+    "categoria": "tecnologia",
+    "fecha": "2027-01-01T07:59:32.097Z",
+    "precio": 229.99,
+    "imagen": "/fotos/amazon-B0CYLRQ5RT-1798790372358.jpg"
+  },
+  {
     "id": "amazon-B0D37H1T6H",
     "tienda": "amazon",
     "url": "https://www.amazon.es/dp/B0D37H1T6H?tag=httpentusiaco-21",
